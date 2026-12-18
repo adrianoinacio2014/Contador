@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#1a1a2e">
+<title>Contador Regressivo</title>
+<style>
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :root {
+    --primary: #2196f3;
+    --primary-dark: #1565c0;
+    --primary-light: #64b5f6;
+    --glow: rgba(33, 150, 243, 0.5);
+    --bg-gradient-1: #0d1b2a;
+    --bg-gradient-2: #1b263b;
+  }
+
+  body.theme-green {
+    --primary: #4caf50;
+    --primary-dark: #2e7d32;
+    --primary-light: #81c784;
+    --glow: rgba(76, 175, 80, 0.5);
+    --bg-gradient-1: #0b1a0f;
+    --bg-gradient-2: #1b2e1f;
+  }
+
+  body.theme-red {
+    --primary: #f44336;
+    --primary-dark: #c62828;
+    --primary-light: #ef9a9a;
+    --glow: rgba(244, 67, 54, 0.5);
+    --bg-gradient-1: #1a0b0b;
+    --bg-gradient-2: #2e1b1b;
+  }
+
+  html, body {
+    height: 100%;
+    overflow: hidden;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, var(--bg-gradient-1), var(--bg-gradient-2));
+    color: #fff;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding: 20px;
+    transition: background 0.6s ease;
+    user-select: none;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* ===== SPLASH SCREEN ===== */
+  .splash {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: radial-gradient(circle at center, #1b263b 0%, #0d1b2a 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+    overflow: hidden;
+    transition: opacity 0.8s ease, visibility 0.8s ease;
+  }
+
+  .splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .splash-rings {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+
+  .splash-rings::before,
+  .splash-rings::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    border: 2px solid rgba(33, 150, 243, 0.15);
+    animation: spinRing 12s linear infinite;
+  }
+
+  .splash-rings::before {
+    width: 300px;
+    height: 300px;
+    border-top-color: rgba(33, 150, 243, 0.7);
+    border-right-color: rgba(33, 150, 243, 0.3);
+  }
+
+  .splash-rings::after {
+    width: 440px;
+    height: 440px;
+    border-bottom-color: rgba(100, 181, 246, 0.5);
+    border-left-color: rgba(100, 181, 246, 0.15);
+    animation-direction: reverse;
+    animation-duration: 18s;
+  }
+
+  @keyframes spinRing {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  .splash-logo {
+    position: relative;
+    font-size: clamp(3rem, 15vw, 5rem);
+    animation: logoPop 1.2s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    filter: drop-shadow(0 0 25px rgba(33, 150, 243, 0.8));
+    z-index: 2;
+  }
+
+  @keyframes logoPop {
+    0% { transform: scale(0) rotate(-180deg); opacity: 0; }
+    60% { transform: scale(1.2) rotate(10deg); opacity: 1; }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .splash-subtitle {
+    font-size: clamp(0.75rem, 3.5vw, 0.95rem);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.6);
+    opacity: 0;
+    animation: fadeInUp 0.8s ease 0.9s forwards;
+    z-index: 2;
+  }
+
+  .splash-name {
+    font-size: clamp(1.8rem, 9vw, 3rem);
+    font-weight: 900;
+    letter-spacing: 8px;
+    text-transform: uppercase;
+    background: linear-gradient(90deg, #64b5f6, #ffffff, #64b5f6, #2196f3, #ffffff);
+    background-size: 300% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    opacity: 0;
+    z-index: 2;
+    position: relative;
+    animation:
+      nameAppear 0.6s ease 1.3s forwards,
+      nameShine 3s linear 1.9s infinite;
+    filter: drop-shadow(0 0 20px rgba(33, 150, 243, 0.6));
+  }
+
+  .splash-name::after {
+    content: '';
+    position: absolute;
+    bottom: -12px;
+    left: 50%;
+    transform: translateX(-50%) scaleX(0);
+    width: 100%;
+    height: 3px;
+    background: linear-gradient(90deg, transparent, #2196f3, #64b5f6, #2196f3, transparent);
+    border-radius: 3px;
+    box-shadow: 0 0 15px rgba(33, 150, 243, 0.9);
+    animation: underlineGrow 0.8s ease 1.7s forwards;
+  }
+
+  @keyframes nameAppear {
+    0% { opacity: 0; transform: scale(0.5) translateY(30px); letter-spacing: 30px; }
+    100% { opacity: 1; transform: scale(1) translateY(0); letter-spacing: 8px; }
+  }
+
+  @keyframes nameShine {
+    0% { background-position: 0% 50%; }
+    100% { background-position: 300% 50%; }
+  }
+
+  @keyframes underlineGrow {
+    from { transform: translateX(-50%) scaleX(0); }
+    to { transform: translateX(-50%) scaleX(1); }
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .splash-loader {
+    position: absolute;
+    bottom: 12%;
+    width: min(60%, 240px);
+    height: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 3px;
+    overflow: hidden;
+    opacity: 0;
+    animation: fadeInUp 0.5s ease 2s forwards;
+  }
+
+  .splash-loader::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, #2196f3, #64b5f6, #2196f3, transparent);
+    transform: translateX(-100%);
+    animation: loaderSlide 2s ease-in-out 2.2s forwards;
+    box-shadow: 0 0 10px rgba(33, 150, 243, 0.8);
+  }
+
+  @keyframes loaderSlide {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(0); }
+  }
+
+  .splash-spark {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    background: #64b5f6;
+    border-radius: 50%;
+    box-shadow: 0 0 15px 3px rgba(100, 181, 246, 0.9);
+    opacity: 0;
+    animation: sparkle 2.5s ease-in-out infinite;
+  }
+
+  @keyframes sparkle {
+    0%, 100% { opacity: 0; transform: scale(0); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+
+  /* ===== PARTÍCULAS DE FUNDO ===== */
+  .bg-particles {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .particle {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: var(--primary);
+    border-radius: 50%;
+    opacity: 0.3;
+    animation: floatUp linear infinite;
+    box-shadow: 0 0 10px var(--glow);
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(100vh) scale(0); opacity: 0; }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(-10vh) scale(1); opacity: 0; }
+  }
+
+  .app {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 500px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+
+  .app.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  h1 {
+    font-size: clamp(1.2rem, 5vw, 1.8rem);
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--primary-light);
+    text-shadow: 0 0 20px var(--glow);
+    transition: color 0.6s ease;
+  }
+
+  /* Indicador de bloqueio */
+  .lock-indicator {
+    display: none;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 16px;
+    background: rgba(255, 82, 82, 0.15);
+    border: 1px solid rgba(255, 82, 82, 0.4);
+    border-radius: 50px;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: #ff8a80;
+    animation: lockPulse 2s ease-in-out infinite;
+  }
+
+  .lock-indicator.active {
+    display: flex;
+  }
+
+  @keyframes lockPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255, 82, 82, 0.4); }
+    50% { box-shadow: 0 0 0 6px rgba(255, 82, 82, 0); }
+  }
+
+  /* Anel de progresso circular */
+  .ring-container {
+    position: relative;
+    width: min(75vw, 300px);
+    height: min(75vw, 300px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .ring-container svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transform: rotate(-90deg);
+  }
+
+  .ring-bg {
+    fill: none;
+    stroke: rgba(255, 255, 255, 0.08);
+    stroke-width: 8;
+  }
+
+  .ring-progress {
+    fill: none;
+    stroke: var(--primary);
+    stroke-width: 8;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 8px var(--glow));
+    transition: stroke-dashoffset 1s linear, stroke 0.6s ease;
+  }
+
+  .ring-container.finished .ring-progress {
+    animation: pulseRing 0.8s ease-in-out infinite;
+  }
+
+  @keyframes pulseRing {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .display {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .time {
+    font-size: clamp(2.5rem, 14vw, 4.5rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 2px;
+    color: #fff;
+    text-shadow: 0 0 30px var(--glow);
+    transition: color 0.3s ease;
+    line-height: 1;
+  }
+
+  .time.warning {
+    color: #ffb74d;
+    text-shadow: 0 0 30px rgba(255, 183, 77, 0.7);
+    animation: tickPulse 1s ease infinite;
+  }
+
+  .time.danger {
+    color: #ff5252;
+    text-shadow: 0 0 30px rgba(255, 82, 82, 0.8);
+    animation: tickPulse 0.5s ease infinite;
+  }
+
+  @keyframes tickPulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+
+  .label {
+    font-size: clamp(0.7rem, 3vw, 0.9rem);
+    color: rgba(255, 255, 255, 0.5);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    margin-top: 8px;
+    transition: opacity 0.3s;
+  }
+
+  /* Inputs de configuração */
+  .config {
+    display: flex;
+    gap: 10px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+    transition: opacity 0.3s;
+  }
+
+  .config.locked {
+    opacity: 0.4;
+    pointer-events: none;
+    filter: grayscale(0.5);
+  }
+
+  .input-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .input-group label {
+    font-size: 0.7rem;
+    color: rgba(255, 255, 255, 0.6);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+
+  .input-group input {
+    width: 70px;
+    padding: 10px;
+    font-size: 1.1rem;
+    text-align: center;
+    background: rgba(255, 255, 255, 0.08);
+    border: 2px solid rgba(255, 255, 255, 0.15);
+    border-radius: 12px;
+    color: #fff;
+    font-weight: 600;
+    outline: none;
+    transition: all 0.3s;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+
+  .input-group input:focus {
+    border-color: var(--primary);
+    background: rgba(255, 255, 255, 0.12);
+    box-shadow: 0 0 15px var(--glow);
+  }
+
+  /* Botões */
+  .controls {
+    display: flex;
+    gap: 12px;
+    width: 100%;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  button {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: clamp(0.85rem, 3.5vw, 1rem);
+    padding: 14px 28px;
+    border: none;
+    border-radius: 50px;
+    cursor: pointer;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: all 0.25s ease;
+    color: #fff;
+    position: relative;
+    overflow: hidden;
+    min-width: 120px;
+  }
+
+  button:active {
+    transform: scale(0.95);
+  }
+
+  button::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+    opacity: 0;
+    transform: scale(0);
+    transition: opacity 0.4s, transform 0.4s;
+  }
+
+  button:active::after {
+    opacity: 1;
+    transform: scale(2.5);
+    transition: 0s;
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    box-shadow: 0 6px 20px var(--glow);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+    box-shadow: none;
+  }
+
+  .btn-secondary {
+    background: rgba(255, 255, 255, 0.1);
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(5px);
+  }
+
+  .btn-secondary:active {
+    background: rgba(255, 255, 255, 0.2);
+  }
+
+  /* Seletor de tema */
+  .theme-selector {
+    display: flex;
+    gap: 15px;
+    padding: 10px;
+    background: rgba(255, 255, 255, 0.05);
+    border-radius: 50px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: opacity 0.3s;
+  }
+
+  .theme-selector.locked {
+    opacity: 0.4;
+    pointer-events: none;
+    filter: grayscale(0.5);
+  }
+
+  .theme-btn {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    border: 3px solid transparent;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    position: relative;
+    padding: 0;
+    min-width: auto;
+  }
+
+  .theme-btn::after {
+    display: none;
+  }
+
+  .theme-btn.blue { background: linear-gradient(135deg, #2196f3, #1565c0); }
+  .theme-btn.green { background: linear-gradient(135deg, #4caf50, #2e7d32); }
+  .theme-btn.red { background: linear-gradient(135deg, #f44336, #c62828); }
+
+  .theme-btn.active {
+    border-color: #fff;
+    transform: scale(1.15);
+  }
+
+  .theme-btn.blue.active { box-shadow: 0 0 20px rgba(33, 150, 243, 0.8); }
+  .theme-btn.green.active { box-shadow: 0 0 20px rgba(76, 175, 80, 0.8); }
+  .theme-btn.red.active { box-shadow: 0 0 20px rgba(244, 67, 54, 0.8); }
+
+  /* ===== MODAL DE SENHA ===== */
+  .password-modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.3s, visibility 0.3s;
+  }
+
+  .password-modal.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .password-box {
+    background: linear-gradient(135deg, rgba(27, 38, 59, 0.98), rgba(13, 27, 42, 0.98));
+    border: 2px solid var(--primary);
+    border-radius: 24px;
+    padding: 32px 24px;
+    max-width: 360px;
+    width: 100%;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6), 0 0 40px var(--glow);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    transform: scale(0.85);
+    transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .password-modal.active .password-box {
+    transform: scale(1);
+  }
+
+  .password-icon {
+    font-size: 3rem;
+    filter: drop-shadow(0 0 20px var(--glow));
+    animation: lockShake 3s ease-in-out infinite;
+  }
+
+  @keyframes lockShake {
+    0%, 90%, 100% { transform: rotate(0deg); }
+    92% { transform: rotate(-10deg); }
+    94% { transform: rotate(10deg); }
+    96% { transform: rotate(-10deg); }
+    98% { transform: rotate(10deg); }
+  }
+
+  .password-title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+    color: var(--primary-light);
+    text-align: center;
+  }
+
+  .password-desc {
+    font-size: 0.8rem;
+    color: rgba(255, 255, 255, 0.6);
+    text-align: center;
+    line-height: 1.5;
+    max-width: 280px;
+  }
+
+  /* Input de senha com dígitos separados */
+  .pin-display {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    margin: 8px 0;
+  }
+
+  .pin-dot {
+    width: 50px;
+    height: 60px;
+    border: 2px solid rgba(255, 255, 255, 0.2);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, 0.05);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: var(--primary-light);
+    transition: all 0.2s;
+  }
+
+  .pin-dot.filled {
+    border-color: var(--primary);
+    background: rgba(33, 150, 243, 0.15);
+    box-shadow: 0 0 15px var(--glow);
+    transform: scale(1.05);
+  }
+
+  .pin-dot.error {
+    border-color: #ff5252;
+    background: rgba(255, 82, 82, 0.15);
+    animation: shakeError 0.5s ease;
+  }
+
+  @keyframes shakeError {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+  }
+
+  /* Teclado numérico */
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    width: 100%;
+    max-width: 280px;
+  }
+
+  .keypad button {
+    width: 100%;
+    height: 60px;
+    min-width: auto;
+    padding: 0;
+    border-radius: 16px;
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #fff;
+    transition: all 0.15s;
+  }
+
+  .keypad button:active {
+    background: var(--primary);
+    transform: scale(0.92);
+  }
+
+  .keypad button.key-action {
+    font-size: 1.1rem;
+    background: rgba(255, 255, 255, 0.05);
+  }
+
+  .keypad button.key-confirm {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    box-shadow: 0 4px 15px var(--glow);
+  }
+
+  .keypad button.key-confirm:disabled {
+    opacity: 0.4;
+    box-shadow: none;
+  }
+
+  .password-error {
+    color: #ff5252;
+    font-size: 0.8rem;
+    font-weight: 600;
+    text-align: center;
+    min-height: 20px;
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .password-error.show {
+    opacity: 1;
+  }
+
+  .password-cancel {
+    background: transparent;
+    color: rgba(255, 255, 255, 0.5);
+    font-size: 0.8rem;
+    padding: 8px 16px;
+    min-width: auto;
+    border: none;
+    text-decoration: underline;
+  }
+
+  .password-cancel:hover {
+    color: rgba(255, 255, 255, 0.8);
+  }
+
+  /* Overlay de alarme */
+  .alarm-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+    padding: 30px;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.4s, visibility 0.4s;
+  }
+
+  .alarm-overlay.active {
+    opacity: 1;
+    visibility: visible;
+  }
+
+  .alarm-icon {
+    font-size: clamp(4rem, 20vw, 7rem);
+    animation: alarmShake 0.4s ease-in-out infinite;
+  }
+
+  @keyframes alarmShake {
+    0%, 100% { transform: rotate(-15deg) scale(1); }
+    50% { transform: rotate(15deg) scale(1.15); }
+  }
+
+  .alarm-text {
+    font-size: clamp(1.3rem, 6vw, 2rem);
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 3px;
+    text-align: center;
+    color: var(--primary-light);
+    animation: alarmBlink 0.6s ease-in-out infinite alternate;
+  }
+
+  @keyframes alarmBlink {
+    from { opacity: 1; text-shadow: 0 0 30px var(--glow); }
+    to { opacity: 0.6; text-shadow: 0 0 60px var(--glow); }
+  }
+
+  .alarm-btn {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    box-shadow: 0 6px 30px var(--glow);
+    font-size: 1.1rem;
+    padding: 16px 40px;
+  }
+
+  .credits {
+    position: fixed;
+    bottom: 8px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    color: rgba(255, 255, 255, 0.25);
+    text-transform: uppercase;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  @media (max-height: 650px) {
+    .app { gap: 12px; }
+    h1 { font-size: 1rem; }
+    .ring-container { width: min(55vw, 220px); height: min(55vw, 220px); }
+    .time { font-size: clamp(2rem, 11vw, 3rem); }
+    button { padding: 12px 22px; }
+    .config { gap: 8px; }
+    .input-group input { padding: 8px; width: 60px; }
+    .credits { display: none; }
+  }
+
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type=number] { -moz-appearance: textfield; }
+</style>
+</head>
+<body class="theme-blue">
+
+  <!-- ===== SPLASH SCREEN ===== -->
+  <div class="splash" id="splash">
+    <div class="splash-rings"></div>
+    <div class="splash-spark" style="top: 20%; left: 15%; animation-delay: 0.5s;"></div>
+    <div class="splash-spark" style="top: 30%; right: 18%; animation-delay: 1s;"></div>
+    <div class="splash-spark" style="bottom: 25%; left: 20%; animation-delay: 1.5s;"></div>
+    <div class="splash-spark" style="bottom: 35%; right: 22%; animation-delay: 0.8s;"></div>
+    <div class="splash-spark" style="top: 45%; left: 8%; animation-delay: 1.2s;"></div>
+    <div class="splash-spark" style="top: 55%; right: 10%; animation-delay: 1.8s;"></div>
+    <div class="splash-logo">⏱️</div>
+    <div class="splash-subtitle">Criado por</div>
+    <div class="splash-name">ADRIANO</div>
+    <div class="splash-loader"></div>
+  </div>
+
+  <div class="bg-particles" id="particles"></div>
+
+  <div class="app" id="app">
+    <h1 id="title">Contador Regressivo</h1>
+
+    <div class="lock-indicator" id="lockIndicator">
+      🔒 Bloqueado
+    </div>
+
+    <div class="ring-container" id="ringContainer">
+      <svg viewBox="0 0 100 100">
+        <circle class="ring-bg" cx="50" cy="50" r="45"></circle>
+        <circle class="ring-progress" id="ringProgress" cx="50" cy="50" r="45"></circle>
+      </svg>
+      <div class="display">
+        <div class="time" id="timeDisplay">00:00</div>
+        <div class="label" id="statusLabel">Pronto</div>
+      </div>
+    </div>
+
+    <div class="config" id="configPanel">
+      <div class="input-group">
+        <label for="hours">Horas</label>
+        <input type="number" id="hours" min="0" max="99" value="0" inputmode="numeric">
+      </div>
+      <div class="input-group">
+        <label for="minutes">Minutos</label>
+        <input type="number" id="minutes" min="0" max="59" value="5" inputmode="numeric">
+      </div>
+      <div class="input-group">
+        <label for="seconds">Segundos</label>
+        <input type="number" id="seconds" min="0" max="59" value="0" inputmode="numeric">
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn-primary" id="startBtn">▶ Iniciar</button>
+      <button class="btn-secondary" id="resetBtn">↺ Resetar</button>
+    </div>
+
+    <div class="theme-selector" id="themeSelector">
+      <button class="theme-btn blue active" data-theme="blue" aria-label="Tema Azul"></button>
+      <button class="theme-btn green" data-theme="green" aria-label="Tema Verde"></button>
+      <button class="theme-btn red" data-theme="red" aria-label="Tema Vermelho"></button>
+    </div>
+  </div>
+
+  <div class="credits">Criado por ADRIANO</div>
+
+  <!-- ===== MODAL DE SENHA ===== -->
+  <div class="password-modal" id="passwordModal">
+    <div class="password-box">
+      <div class="password-icon" id="passwordIcon">🔒</div>
+      <div class="password-title" id="passwordTitle">Criar Senha</div>
+      <div class="password-desc" id="passwordDesc">Defina uma senha de 4 dígitos para bloquear o contador</div>
+
+      <div class="pin-display" id="pinDisplay">
+        <div class="pin-dot" data-index="0"></div>
+        <div class="pin-dot" data-index="1"></div>
+        <div class="pin-dot" data-index="2"></div>
+        <div class="pin-dot" data-index="3"></div>
+      </div>
+
+      <div class="password-error" id="passwordError"></div>
+
+      <div class="keypad" id="keypad">
+        <button data-key="1">1</button>
+        <button data-key="2">2</button>
+        <button data-key="3">3</button>
+        <button data-key="4">4</button>
+        <button data-key="5">5</button>
+        <button data-key="6">6</button>
+        <button data-key="7">7</button>
+        <button data-key="8">8</button>
+        <button data-key="9">9</button>
+        <button class="key-action" data-key="clear">C</button>
+        <button data-key="0">0</button>
+        <button class="key-action key-confirm" data-key="confirm" id="confirmBtn" disabled>✓</button>
+      </div>
+
+      <button class="password-cancel" id="passwordCancel">Cancelar</button>
+    </div>
+  </div>
+
+  <!-- ===== OVERLAY DE ALARME ===== -->
+  <div class="alarm-overlay" id="alarmOverlay">
+    <div class="alarm-icon">⏰</div>
+    <div class="alarm-text">Tempo Esgotado!</div>
+    <button class="alarm-btn" id="stopAlarmBtn">Parar Alarme</button>
+  </div>
+
+<script>
+(function() {
+  'use strict';
+
+  // Elementos
+  const timeDisplay = document.getElementById('timeDisplay');
+  const statusLabel = document.getElementById('statusLabel');
+  const ringProgress = document.getElementById('ringProgress');
+  const ringContainer = document.getElementById('ringContainer');
+  const startBtn = document.getElementById('startBtn');
+  const resetBtn = document.getElementById('resetBtn');
+  const alarmOverlay = document.getElementById('alarmOverlay');
+  const stopAlarmBtn = document.getElementById('stopAlarmBtn');
+  const hoursInput = document.getElementById('hours');
+  const minutesInput = document.getElementById('minutes');
+  const secondsInput = document.getElementById('seconds');
+  const splash = document.getElementById('splash');
+  const app = document.getElementById('app');
+  const lockIndicator = document.getElementById('lockIndicator');
+  const configPanel = document.getElementById('configPanel');
+  const themeSelector = document.getElementById('themeSelector');
+
+  // Elementos do modal de senha
+  const passwordModal = document.getElementById('passwordModal');
+  const passwordTitle = document.getElementById('passwordTitle');
+  const passwordDesc = document.getElementById('passwordDesc');
+  const passwordIcon = document.getElementById('passwordIcon');
+  const passwordError = document.getElementById('passwordError');
+  const pinDots = document.querySelectorAll('.pin-dot');
+  const keypad = document.getElementById('keypad');
+  const confirmBtn = document.getElementById('confirmBtn');
+  const passwordCancel = document.getElementById('passwordCancel');
+
+  // Estado
+  let totalSeconds = 0;
+  let remaining = 0;
+  let intervalId = null;
+  let isRunning = false;
+  let audioCtx = null;
+
+  // Estado da senha
+  let savedPassword = null;       // Senha configurada pelo usuário
+  let isLocked = false;           // Contador bloqueado (rodando)
+  let pendingAction = null;       // Ação pendente após autenticação
+  let pinMode = 'create';         // 'create' | 'confirm' | 'verify'
+  let firstPin = '';              // Primeiro PIN digitado (no modo criação)
+  let currentPin = '';            // PIN sendo digitado
+
+  const RING_CIRCUMFERENCE = 2 * Math.PI * 45;
+
+  // ===== SPLASH =====
+  function hideSplash() {
+    splash.classList.add('hide');
+    setTimeout(() => app.classList.add('visible'), 300);
+  }
+  window.addEventListener('load', () => setTimeout(hideSplash, 4000));
+  setTimeout(() => {
+    if (!splash.classList.contains('hide')) hideSplash();
+  }, 5000);
+  splash.addEventListener('click', hideSplash);
+  splash.addEventListener('touchstart', hideSplash, { passive: true });
+
+  // ===== ÁUDIO =====
+  function initAudioContext() {
+    if (!audioCtx) {
+      try {
+        audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      } catch(e) {}
+    }
+    if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+  }
+
+  function playAlarmTone() {
+    if (!audioCtx) return;
+    const now = audioCtx.currentTime;
+    for (let i = 0; i < 3; i++) {
+      const t = now + i * 0.4;
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(880, t);
+      osc.frequency.setValueAtTime(660, t + 0.15);
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(0.3, t + 0.02);
+      gain.gain.setValueAtTime(0.3, t + 0.25);
+      gain.gain.linearRampToValueAtTime(0, t + 0.3);
+      osc.connect(gain);
+      gain.connect(audioCtx.destination);
+      osc.start(t);
+      osc.stop(t + 0.3);
+    }
+  }
+
+  // Som de sucesso/erro do PIN
+  function playBeep(freq, duration) {
+    if (!audioCtx) return;
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    gain.gain.setValueAtTime(0.15, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + duration);
+  }
+
+  let alarmIntervalId = null;
+  function startAlarm() {
+    stopAlarmLoop();
+    playAlarmTone();
+    alarmIntervalId = setInterval(playAlarmTone, 1200);
+    if (navigator.vibrate) navigator.vibrate([300, 200, 300, 200, 300, 200, 500]);
+  }
+
+  function stopAlarmLoop() {
+    if (alarmIntervalId) {
+      clearInterval(alarmIntervalId);
+      alarmIntervalId = null;
+    }
+    if (navigator.vibrate) navigator.vibrate(0);
+  }
+
+  // ===== UTILITÁRIOS DE TEMPO =====
+  function formatTime(total) {
+    total = Math.max(0, Math.floor(total));
+    const h = Math.floor(total / 3600);
+    const m = Math.floor((total % 3600) / 60);
+    const s = total % 60;
+    if (h > 0) return `${pad(h)}:${pad(m)}:${pad(s)}`;
+    return `${pad(m)}:${pad(s)}`;
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function readInputs() {
+    let h = parseInt(hoursInput.value, 10) || 0;
+    let m = parseInt(minutesInput.value, 10) || 0;
+    let s = parseInt(secondsInput.value, 10) || 0;
+    h = Math.min(99, Math.max(0, h));
+    m = Math.min(59, Math.max(0, m));
+    s = Math.min(59, Math.max(0, s));
+    return h * 3600 + m * 60 + s;
+  }
+
+  function updateDisplay() {
+    timeDisplay.textContent = formatTime(remaining);
+
+    if (remaining === 0) statusLabel.textContent = 'Finalizado';
+    else if (isRunning) statusLabel.textContent = 'Contando...';
+    else statusLabel.textContent = 'Pausado';
+
+    timeDisplay.classList.remove('warning', 'danger');
+    if (isRunning && remaining > 0) {
+      if (remaining <= 10) timeDisplay.classList.add('danger');
+      else if (remaining <= 30) timeDisplay.classList.add('warning');
+    }
+
+    if (totalSeconds > 0) {
+      const progress = remaining / totalSeconds;
+      ringProgress.style.strokeDashoffset = RING_CIRCUMFERENCE * (1 - progress);
+    } else {
+      ringProgress.style.strokeDashoffset = RING_CIRCUMFERENCE;
+    }
+  }
+
+  // ===== BLOQUEIO =====
+  function applyLock() {
+    isLocked = true;
+    lockIndicator.classList.add('active');
+    configPanel.classList.add('locked');
+    themeSelector.classList.add('locked');
+    hoursInput.disabled = true;
+    minutesInput.disabled = true;
+    secondsInput.disabled = true;
+  }
+
+  function removeLock() {
+    isLocked = false;
+    lockIndicator.classList.remove('active');
+    configPanel.classList.remove('locked');
+    themeSelector.classList.remove('locked');
+    hoursInput.disabled = false;
+    minutesInput.disabled = false;
+    secondsInput.disabled = false;
+  }
+
+  // ===== SISTEMA DE SENHA =====
+  function openPasswordModal(mode, action) {
+    pinMode = mode;
+    pendingAction = action || null;
+    currentPin = '';
+    firstPin = '';
+
+    if (mode === 'create') {
+      passwordTitle.textContent = 'Criar Senha';
+      passwordDesc.textContent = 'Defina uma senha de 4 dígitos. Você precisará dela para pausar o contador.';
+      passwordIcon.textContent = '🔒';
+    } else if (mode === 'confirm') {
+      passwordTitle.textContent = 'Confirmar Senha';
+      passwordDesc.textContent = 'Digite novamente a senha para confirmar';
+      passwordIcon.textContent = '🔐';
+    } else if (mode === 'verify') {
+      passwordTitle.textContent = 'Senha Necessária';
+      passwordDesc.textContent = 'Digite a senha para desbloquear o contador';
+      passwordIcon.textContent = '🔓';
+    }
+
+    passwordError.classList.remove('show');
+    updatePinDots();
+    passwordModal.classList.add('active');
+  }
+
+  function closePasswordModal() {
+    passwordModal.classList.remove('active');
+    pendingAction = null;
+    currentPin = '';
+    firstPin = '';
+    pinMode = 'create';
+  }
+
+  function updatePinDots() {
+    pinDots.forEach((dot, i) => {
+      dot.classList.remove('error');
+      if (i < currentPin.length) {
+        dot.textContent = '●';
+        dot.classList.add('filled');
+      } else {
+        dot.textContent = '';
+        dot.classList.remove('filled');
+      }
+    });
+    confirmBtn.disabled = currentPin.length !== 4;
+  }
+
+  function handlePinInput(key) {
+    initAudioContext();
+
+    if (key === 'clear') {
+      currentPin = '';
+      updatePinDots();
+      playBeep(300, 0.08);
+      return;
+    }
+
+    if (key === 'confirm') {
+      if (currentPin.length === 4) confirmPin();
+      return;
+    }
+
+    if (currentPin.length < 4) {
+      currentPin += key;
+      updatePinDots();
+      playBeep(600, 0.06);
+
+      // Auto-confirma quando completa 4 dígitos (com pequeno delay para o usuário ver)
+      if (currentPin.length === 4) {
+        setTimeout(confirmPin, 300);
+      }
+    }
+  }
+
+  function showPinError(msg) {
+    passwordError.textContent = msg;
+    passwordError.classList.add('show');
+    pinDots.forEach(dot => dot.classList.add('error'));
+    playBeep(200, 0.3);
+    if (navigator.vibrate) navigator.vibrate([100, 50, 100]);
+
+    setTimeout(() => {
+      currentPin = '';
+      updatePinDots();
+      pinDots.forEach(dot => dot.classList.remove('error'));
+    }, 600);
+  }
+
+  function confirmPin() {
+    if (pinMode === 'create') {
+      // Salva o primeiro PIN e pede confirmação
+      firstPin = currentPin;
+      currentPin = '';
+      pinMode = 'confirm';
+      passwordTitle.textContent = 'Confirmar Senha';
+      passwordDesc.textContent = 'Digite novamente a senha para confirmar';
+      passwordIcon.textContent = '🔐';
+      passwordError.classList.remove('show');
+      updatePinDots();
+      playBeep(800, 0.1);
+    }
+    else if (pinMode === 'confirm') {
+      if (currentPin === firstPin) {
+        // Senha criada com sucesso
+        savedPassword = firstPin;
+        playBeep(1000, 0.15);
+        setTimeout(() => playBeep(1300, 0.15), 100);
+        closePasswordModal();
+
+        // Executa ação pendente
+        if (pendingAction) {
+          const action = pendingAction;
+          pendingAction = null;
+          setTimeout(action, 300);
+        }
+      } else {
+        showPinError('As senhas não coincidem. Tente novamente.');
+        pinMode = 'create';
+        firstPin = '';
+        setTimeout(() => {
+          passwordTitle.textContent = 'Criar Senha';
+          passwordDesc.textContent = 'Defina uma senha de 4 dígitos para bloquear o contador';
+          passwordIcon.textContent = '🔒';
+        }, 600);
+      }
+    }
+    else if (pinMode === 'verify') {
+      if (currentPin === savedPassword) {
+        playBeep(1000, 0.15);
+        closePasswordModal();
+        if (pendingAction) {
+          const action = pendingAction;
+          pendingAction = null;
+          setTimeout(action, 200);
+        }
+      } else {
+        showPinError('Senha incorreta. Tente novamente.');
+      }
+    }
+  }
+
+  // ===== CONTROLE DO TIMER =====
+  function startTimer() {
+    if (isRunning) return;
+
+    if (remaining <= 0) {
+      totalSeconds = readInputs();
+      if (totalSeconds <= 0) {
+        statusLabel.textContent = 'Defina um tempo';
+        return;
+      }
+      remaining = totalSeconds;
+    }
+
+    initAudioContext();
+    isRunning = true;
+    ringContainer.classList.remove('finished');
+    startBtn.textContent = '⏸ Pausar';
+    startBtn.classList.remove('btn-primary');
+    startBtn.classList.add('btn-secondary');
+    updateDisplay();
+    applyLock();
+    intervalId = setInterval(tick, 1000);
+  }
+
+  function pauseTimer() {
+    isRunning = false;
+    clearInterval(intervalId);
+    intervalId = null;
+    startBtn.textContent = '▶ Continuar';
+    startBtn.classList.remove('btn-secondary');
+    startBtn.classList.add('btn-primary');
+    updateDisplay();
+    removeLock();
+  }
+
+  function resetTimer() {
+    clearInterval(intervalId);
+    intervalId = null;
+    isRunning = false;
+    stopAlarmLoop();
+    alarmOverlay.classList.remove('active');
+    ringContainer.classList.remove('finished');
+    timeDisplay.classList.remove('warning', 'danger');
+
+    totalSeconds = readInputs();
+    remaining = totalSeconds;
+
+    startBtn.textContent = '▶ Iniciar';
+    startBtn.classList.remove('btn-secondary');
+    startBtn.classList.add('btn-primary');
+
+    removeLock();
+    updateDisplay();
+    statusLabel.textContent = totalSeconds > 0 ? 'Pronto' : 'Defina um tempo';
+  }
+
+  function tick() {
+    remaining--;
+    if (remaining < 0) remaining = 0;
+    updateDisplay();
+    if (remaining <= 0) finishTimer();
+  }
+
+  function finishTimer() {
+    clearInterval(intervalId);
+    intervalId = null;
+    isRunning = false;
+    startBtn.textContent = '▶ Iniciar';
+    startBtn.classList.remove('btn-secondary');
+    startBtn.classList.add('btn-primary');
+    ringContainer.classList.add('finished');
+    updateDisplay();
+    removeLock(); // Libera a senha ao finalizar
+    savedPassword = null; // Descarta a senha após uso
+    alarmOverlay.classList.add('active');
+    startAlarm();
+  }
+
+  function stopAlarm() {
+    stopAlarmLoop();
+    alarmOverlay.classList.remove('active');
+    ringContainer.classList.remove('finished');
+    timeDisplay.classList.remove('warning', 'danger');
+    statusLabel.textContent = 'Finalizado';
+  }
+
+  // ===== AÇÕES COM VERIFICAÇÃO DE SENHA =====
+
+  function handleStartClick() {
+    if (isRunning) {
+      // Tentando pausar → precisa de senha se estiver bloqueado
+      if (isLocked) {
+        openPasswordModal('verify', () => {
+          pauseTimer();
+        });
+      } else {
+        pauseTimer();
+      }
+    } else {
+      // Iniciando do zero → precisa criar senha
+      if (remaining <= 0) {
+        totalSeconds = readInputs();
+        if (totalSeconds <= 0) {
+          statusLabel.textContent = 'Defina um tempo';
+          return;
+        }
+        remaining = totalSeconds;
+      }
+      // Se ainda não existe senha, cria uma
+      if (!savedPassword) {
+        openPasswordModal('create', () => {
+          startTimer();
+        });
+      } else {
+        startTimer();
+      }
+    }
+  }
+
+  function handleResetClick() {
+    if (isLocked) {
+      openPasswordModal('verify', () => {
+        resetTimer();
+        savedPassword = null;
+      });
+    } else {
+      resetTimer();
+      savedPassword = null;
+    }
+  }
+
+  function handleThemeClick(e) {
+    if (isLocked) {
+      // Bloqueado: pede senha para trocar tema
+      openPasswordModal('verify', () => {
+        applyTheme(e.target.dataset.theme, e.target);
+      });
+    } else {
+      applyTheme(e.target.dataset.theme, e.target);
+    }
+  }
+
+  function applyTheme(theme, btn) {
+    document.body.classList.remove('theme-blue', 'theme-green', 'theme-red');
+    document.querySelectorAll('.theme-btn').forEach(b => b.classList.remove('active'));
+    if (theme !== 'blue') document.body.classList.add('theme-' + theme);
+    btn.classList.add('active');
+    const colors = { blue: '#0d1b2a', green: '#0b1a0f', red: '#1a0b0b' };
+    document.querySelector('meta[name="theme-color"]').setAttribute('content', colors[theme]);
+  }
+
+  // ===== EVENTOS =====
+  startBtn.addEventListener('click', handleStartClick);
+  resetBtn.addEventListener('click', handleResetClick);
+  stopAlarmBtn.addEventListener('click', () => { stopAlarm(); resetTimer(); savedPassword = null; });
+
+  // Teclado do PIN
+  keypad.addEventListener('click', (e) => {
+    const btn = e.target.closest('button');
+    if (!btn) return;
+    const key = btn.dataset.key;
+    if (key) handlePinInput(key);
+  });
+
+  passwordCancel.addEventListener('click', () => {
+    // Cancelar criação de senha = não inicia o contador
+    closePasswordModal();
+    removeLock();
+  });
+
+  // Fechar modal ao clicar fora
+  passwordModal.addEventListener('click', (e) => {
+    if (e.target === passwordModal) {
+      closePasswordModal();
+      removeLock();
+    }
+  });
+
+  // Inputs de tempo - bloqueados quando rodando
+  [hoursInput, minutesInput, secondsInput].forEach(input => {
+    input.addEventListener('change', () => {
+      if (!isRunning) {
+        let v = parseInt(input.value, 10) || 0;
+        const max = input.id === 'hours' ? 99 : 59;
+        if (v < 0) v = 0;
+        if (v > max) v = max;
+        input.value = v;
+        totalSeconds = readInputs();
+        remaining = totalSeconds;
+        updateDisplay();
+        statusLabel.textContent = totalSeconds > 0 ? 'Pronto' : 'Defina um tempo';
+      }
+    });
+    input.addEventListener('input', () => {
+      input.value = input.value.replace(/[^0-9]/g, '');
+    });
+    // Bloqueia foco quando rodando
+    input.addEventListener('focus', (e) => {
+      if (isLocked) e.target.blur();
+    });
+  });
+
+  document.querySelectorAll('.theme-btn').forEach(btn => {
+    btn.addEventListener('click', handleThemeClick);
+  });
+
+  // ===== PARTÍCULAS =====
+  function createParticles() {
+    const container = document.getElementById('particles');
+    for (let i = 0; i < 20; i++) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.style.left = Math.random() * 100 + '%';
+      p.style.animationDuration = (8 + Math.random() * 12) + 's';
+      p.style.animationDelay = (Math.random() * 10) + 's';
+      p.style.width = p.style.height = (2 + Math.random() * 4) + 'px';
+      container.appendChild(p);
+    }
+  }
+
+  // ===== PROTEÇÃO CONTRA SAÍDA / RELOAD =====
+  window.addEventListener('beforeunload', (e) => {
+    if (isRunning && isLocked) {
+      e.preventDefault();
+      e.returnValue = '';
+      return '';
+    }
+  });
+
+  // ===== PREVINE AÇÕES EXTERNAS =====
+  // Bloqueia visibilidade ao trocar de aba durante contagem
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && isRunning && isLocked) {
+      // Apenas registra — o timer continua via setInterval
+    }
+  });
+
+  function init() {
+    createParticles();
+    resetTimer();
+  }
+
+  init();
+
+  let lastTouchEnd = 0;
+  document.addEventListener('touchend', (e) => {
+    const now = Date.now();
+    if (now - lastTouchEnd <= 300) e.preventDefault();
+    lastTouchEnd = now;
+  }, { passive: false });
+
+})();
+</script>
+</body>
+</html>
